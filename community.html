@@ -75,9 +75,12 @@ body>main th{color:var(--dim)}body>main th,body>main td{border-bottom-color:var(
 .th-tl{margin:6px 0 14px}
 .th-tl .lbl{font-size:12px;color:var(--dim);margin-bottom:6px}
 .th-tl .bar{display:flex;gap:2px;height:32px;border-radius:8px;overflow:hidden}
-.th-tl .seg{min-width:3px;display:flex;align-items:center;padding:0 7px;overflow:hidden;white-space:nowrap;
+.th-tl .tls{min-width:3px;display:flex;align-items:center;padding:0 7px;overflow:hidden;white-space:nowrap;
   font:600 11px var(--mono);color:#0a0d12}
-.th-tl .seg.now{box-shadow:inset 0 0 0 2px #fff}
+.th-tl .tls.now{box-shadow:inset 0 0 0 2px #fff}
+/* 타임라인이 좁으면(폰·반 폭 카드) 칸 안 국면 이름은 숨기고 일수만 — 색은 범례가 설명 */
+.th-tl{container-type:inline-size}
+@container (max-width:640px){.th-tl .tls .nm{display:none}}
 .tl-axis{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:4px}
 .th-tl .lg{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:12px;color:var(--muted)}
 .th-tl .lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
@@ -166,11 +169,11 @@ footer.site{border-top-color:var(--line2);color:var(--dim)}
         var bar = el('div', 'bar'); bar.setAttribute('role', 'img');
         bar.setAttribute('aria-label', segs.map(function (s) { return s.r + ' ' + s.d + '일'; }).join(', '));
         segs.forEach(function (s, i) {
-          var g = el('div', 'seg' + (i === segs.length - 1 ? ' now' : ''));
+          var g = el('div', 'tls' + (i === segs.length - 1 ? ' now' : '')); // .seg 는 전환 버튼 클래스(margin 충돌)
           g.style.flex = s.d + ' 1 0'; g.style.background = REG_COLOR[s.r];
           g.title = s.r + ' · ' + s.from + ' ~ ' + s.to + ' · ' + s.d + '일';
           var share = s.d / tot;
-          if (share > 0.22) g.textContent = s.r + ' ' + s.d + '일';
+          if (share > 0.22) { g.appendChild(el('span', 'nm', s.r + ' ')); g.appendChild(document.createTextNode(s.d + '일')); }
           else if (share > 0.06) g.textContent = s.d + '일';
           bar.appendChild(g);
         });
